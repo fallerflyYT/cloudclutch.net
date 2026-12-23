@@ -114,6 +114,33 @@
      forward slowly on its own, and scrolling the page flies you deeper,
      toward a glowing geode at the end. Paused when the tab is hidden. */
   var cv = document.getElementById('bg');
+  /* If a real cave video exists (assets/bg/cave.mp4, e.g. a Flashback
+     recording), it replaces the drawn cave: scrolling scrubs through it. */
+  var VIDEO = '/assets/bg/cave.mp4';
+  if (cv && window.fetch) {
+    fetch(VIDEO, { method: 'HEAD' }).then(function (r) {
+      if (!r.ok || !/video/.test(r.headers.get('content-type') || '')) { return; }
+      var v = document.createElement('video');
+      v.id = 'bgVideo'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+      v.preload = 'auto'; v.src = VIDEO; v.setAttribute('aria-hidden', 'true');
+      v.addEventListener('loadeddata', function () {
+        cv.parentNode.insertBefore(v, cv); cv.style.display = 'none'; CC.caveOff = true;
+        var shown = 0, want = 0, busy = false;
+        var target = function () {
+          var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          return Math.min(1, Math.max(0, window.scrollY / max)) * Math.max(0, v.duration - .05);
+        };
+        var tick = function () {
+          want = target(); shown += (want - shown) * .12;
+          if (!busy && Math.abs(v.currentTime - shown) > .02) { busy = true; v.currentTime = shown; }
+          requestAnimationFrame(tick);
+        };
+        v.addEventListener('seeked', function () { busy = false; });
+        v.pause(); shown = target(); v.currentTime = shown; requestAnimationFrame(tick);
+      }, { once: true });
+      v.load();
+    }).catch(function () {});
+  }
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (cv && cv.getContext) {
     var shade = document.createElement('div'); shade.id = 'bgShade'; cv.parentNode.insertBefore(shade, cv.nextSibling);
@@ -203,6 +230,7 @@
       camX = Math.sin(t * .00023) * .6; camY = Math.sin(t * .00017) * .4;
       parts.forEach(function (p) { p.y -= p.v * dt / 16 / H; p.w += .02 * dt / 16; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } });
       draw();
+      if (CC.caveOff) { running = false; return; }
       if (!still && !document.hidden) { requestAnimationFrame(frame); } else { running = false; }
     };
     var start = function () { if (!running) { running = true; t0 = 0; requestAnimationFrame(frame); } };
