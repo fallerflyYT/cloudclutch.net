@@ -1,2 +1,3 @@
 # cloudclutch.net
-cloudclutch.net website
+
+Website for CloudClutch, served by GitHub Pages from the `main` branch at https://cloudclutch.net.
