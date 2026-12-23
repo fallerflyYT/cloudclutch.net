@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 <style>
-  .hero { min-height: calc(100vh - 72px); display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding: 40px 0 60px; }
+  .hero { min-height: calc(100vh - 72px); display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding-top: 40px; padding-bottom: 60px; }
   @media (max-width: 900px) { .hero { grid-template-columns: 1fr; text-align: center; min-height: 0; padding-top: 30px; } .hero .btns { justify-content: center; } .hero .sub { margin: 0 auto; } }
   .hero h1 { font-size: clamp(60px, 10vw, 120px); line-height: .92; margin: 14px 0 16px; filter: drop-shadow(0 8px 40px rgba(168, 85, 247, .45)); }
   .hero .sub { font-size: clamp(17px, 2vw, 20px); margin-bottom: 30px; }
@@ -29,9 +29,14 @@
   .avatar { width: 128px; height: 128px; border-radius: 50%; border: 4px solid var(--purple); box-shadow: 0 0 0 8px rgba(168, 85, 247, .15), 0 20px 60px rgba(168, 85, 247, .5); margin: 0 auto 16px; display: block; background: var(--bg2); object-fit: cover; }
   .subcard .name { font-family: "Lilita One"; font-size: 30px; }
   .subcard .handle { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
-  .subcount { font-size: clamp(54px, 7vw, 76px); color: #fff; text-shadow: 0 0 30px rgba(168, 85, 247, .7); margin: 8px 0 4px; min-height: 1em; }
+  .subcount { font-size: clamp(54px, 7vw, 76px); color: #fff; filter: drop-shadow(0 0 18px rgba(168, 85, 247, .75)); margin: 8px 0 4px; min-height: 1em; }
   .sublabel { color: var(--muted); font-weight: 700; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
   .gain { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 800; color: var(--up); min-height: 1.2em; }
+  .goal { margin-top: 18px; text-align: left; }
+  .goalbar { height: 12px; border-radius: 99px; background: rgba(0, 0, 0, .35); border: 1px solid var(--line); overflow: hidden; }
+  .goalbar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--purple2), var(--purple), var(--pink)); box-shadow: 0 0 16px rgba(168, 85, 247, .7); transition: width 1.2s cubic-bezier(.2, .8, .2, 1); }
+  .goaltxt { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 700; margin-top: 6px; }
+  .goaltxt b { color: var(--lilac); }
   .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0; }
   .minis div { background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
   .minis b { display: block; font-family: "Lilita One"; font-size: 24px; font-weight: 400; }
@@ -50,6 +55,18 @@
   .vid small { color: var(--muted); font-size: 13px; }
   .vids .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px; }
 
+  .shorts { display: grid; grid-auto-flow: column; grid-auto-columns: 200px; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 16px; margin-top: 28px; scrollbar-width: thin; scrollbar-color: var(--purple2) transparent; }
+  .short { scroll-snap-align: start; overflow: hidden; display: block; transition: transform .2s, border-color .2s; }
+  .short:hover { transform: translateY(-4px); border-color: var(--purple); }
+  .short .th { aspect-ratio: 9/16; background: var(--bg2); position: relative; overflow: hidden; }
+  .short .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .short .th .views { position: absolute; left: 10px; bottom: 10px; z-index: 1; font-size: 13px; font-weight: 800; text-shadow: 0 1px 6px #000; }
+  .short .th::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(12, 7, 23, .85)); }
+  .short h3 { font-family: Inter; font-weight: 700; font-size: 14px; line-height: 1.3; padding: 10px 12px 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rowhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .rowhead h2 { margin-bottom: 0; }
+  .rowhead a.more { color: var(--lilac); font-weight: 800; font-size: 15px; padding-bottom: 8px; }
+  @media (max-width: 560px) { .shorts { grid-auto-columns: 46%; } }
   .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
   @media (max-width: 860px) { .tiles { grid-template-columns: 1fr; } }
   .tile { padding: 28px; display: block; transition: transform .2s, border-color .2s; }
@@ -70,7 +87,7 @@
     <div class="tabs">
       <a href="/" class="on">Home</a>
       <a href="/discord/">Discord</a>
-      <a href="/prices/">DonutSMP Prices</a>
+      <a href="/prices/"><span class="full">DonutSMP </span>Prices</a>
     </div>
     <a class="nav-sub" data-link="subscribe" href="#">Subscribe</a>
   </div>
@@ -97,6 +114,10 @@
       <div class="subcount"><span class="odo" id="subs"></span></div>
       <div class="sublabel">subscribers</div>
       <div class="gain" id="gain"></div>
+      <div class="goal" id="goal" hidden>
+        <div class="goalbar"><i id="goalfill"></i></div>
+        <div class="goaltxt"><span id="goalleft"></span><b id="goalname"></b></div>
+      </div>
       <div class="minis">
         <div><b id="views">-</b><span>total views</span></div>
         <div><b id="videos">-</b><span>videos</span></div>
@@ -105,12 +126,23 @@
     </div>
   </div>
 
-  <section style="padding-top:10px">
+  <section style="padding-top:10px" id="shortsSec">
     <div class="wrap">
-      <span class="kicker">Fresh uploads</span>
-      <h2>Latest videos</h2>
-      <p class="sub">Straight from the channel. New ones show up here automatically.</p>
-      <div class="vids" id="vids"><div class="empty">Loading videos…</div></div>
+      <div class="rowhead">
+        <div><span class="kicker">Fresh uploads</span><h2>Latest Shorts</h2></div>
+        <a class="more" href="https://www.youtube.com/@CloudClutch1/shorts" target="_blank" rel="noopener">See all on YouTube →</a>
+      </div>
+      <div class="shorts" id="shorts"><div class="card short"><div class="th"></div><h3>Loading…</h3></div></div>
+    </div>
+  </section>
+
+  <section style="padding-top:10px" id="vidsSec" hidden>
+    <div class="wrap">
+      <div class="rowhead">
+        <div><span class="kicker">Long-form</span><h2>Latest videos</h2></div>
+        <a class="more" href="https://www.youtube.com/@CloudClutch1/videos" target="_blank" rel="noopener">All videos →</a>
+      </div>
+      <div class="vids" id="vids"></div>
     </div>
   </section>
 
@@ -152,12 +184,22 @@
       if (first == null) { first = s.subs; }
       var g = s.subs - first;
       document.getElementById('gain').textContent = g > 0 ? '▲ +' + g.toLocaleString('en-US') + ' since you opened this page' : '';
+      goal(s.subs);
       if (s.views) { document.getElementById('views').textContent = CC.short(s.views); }
       if (s.videos) { document.getElementById('videos').textContent = s.videos.toLocaleString('en-US'); }
       last = s;
     }).catch(function () {
       if (!last) { CC.json('videos.json').then(function (d) { if (d.channel && d.channel.subscribers) { setSubs(d.channel.subscribers); } }).catch(function () {}); }
     });
+  }
+  function goal(n) {
+    var steps = [1e3, 2500, 5e3, 7500, 1e4, 15e3, 25e3, 5e4, 75e3, 1e5, 25e4, 5e5, 1e6];
+    var next = steps.filter(function (x) { return x > n; })[0]; if (!next) { return; }
+    var prev = steps.filter(function (x) { return x <= n; }).pop() || 0;
+    document.getElementById('goal').hidden = false;
+    document.getElementById('goalfill').style.width = Math.max(2, (n - prev) / (next - prev) * 100).toFixed(1) + '%';
+    document.getElementById('goalleft').textContent = (next - n).toLocaleString('en-US') + ' to go';
+    document.getElementById('goalname').textContent = CC.short(next) + ' goal';
   }
   load();
   setInterval(load, 5000);
@@ -168,29 +210,47 @@
     for (var i = 0; i < u.length; i++) { var n = Math.floor(s / u[i][0]); if (n >= 1) { return n + ' ' + u[i][1] + (n > 1 ? 's' : '') + ' ago'; } }
     return 'just now';
   }
-  var box = document.getElementById('vids');
+  function link(v, cls) {
+    var a = document.createElement('a');
+    a.className = 'card ' + cls + ' reveal'; a.target = '_blank'; a.rel = 'noopener';
+    a.href = 'https://www.youtube.com/' + (v.short ? 'shorts/' : 'watch?v=') + encodeURIComponent(v.id);
+    return a;
+  }
   CC.json('videos.json').then(function (d) {
-    var vids = (d.videos || []).slice(0, 6);
-    if (!vids.length) { throw new Error('none'); }
-    box.innerHTML = '';
-    vids.forEach(function (v) {
-      var a = document.createElement('a');
-      a.className = 'card vid reveal'; a.target = '_blank'; a.rel = 'noopener';
-      a.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
-      var th = document.createElement('div'); th.className = 'th';
+    var all = d.videos || [];
+    if (!all.length) { throw new Error('none'); }
+    var shorts = all.filter(function (v) { return v.short; }).slice(0, 10);
+    var longs = all.filter(function (v) { return !v.short; }).slice(0, 6);
+
+    var sb = document.getElementById('shorts'); sb.innerHTML = '';
+    if (!shorts.length) { document.getElementById('shortsSec').hidden = true; }
+    shorts.forEach(function (v) {
+      var a = link(v, 'short'), th = document.createElement('div'); th.className = 'th';
+      var img = document.createElement('img'); img.loading = 'lazy'; img.alt = '';
+      img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/oar2.jpg';
+      img.onerror = function () { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg'; };
+      th.appendChild(img);
+      if (v.views != null) { var vw = document.createElement('span'); vw.className = 'views'; vw.textContent = '▶ ' + CC.short(v.views); th.appendChild(vw); }
+      var h = document.createElement('h3'); h.textContent = v.title;
+      a.appendChild(th); a.appendChild(h); sb.appendChild(a);
+    });
+
+    var vb = document.getElementById('vids');
+    if (longs.length) { document.getElementById('vidsSec').hidden = false; }
+    longs.forEach(function (v) {
+      var a = link(v, 'vid'), th = document.createElement('div'); th.className = 'th';
       th.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg")';
       var m = document.createElement('div'); m.className = 'meta';
       var h = document.createElement('h3'); h.textContent = v.title;
       var sm = document.createElement('small'); sm.textContent = (v.views != null ? CC.short(v.views) + ' views · ' : '') + ago(v.published);
-      m.appendChild(h); m.appendChild(sm); a.appendChild(th); a.appendChild(m); box.appendChild(a);
+      m.appendChild(h); m.appendChild(sm); a.appendChild(th); a.appendChild(m); vb.appendChild(a);
     });
-    CC.reveal(box);
+    CC.reveal(document);
   }).catch(function () {
-    box.innerHTML = '';
-    var e = document.createElement('div'); e.className = 'empty';
+    var sb = document.getElementById('shorts'); sb.innerHTML = '';
     var l = document.createElement('a'); l.href = CC.youtube; l.target = '_blank'; l.rel = 'noopener';
     l.textContent = 'Watch the latest videos on YouTube →'; l.style.color = 'var(--lilac)'; l.style.fontWeight = '800';
-    e.appendChild(l); box.appendChild(e);
+    sb.appendChild(l);
   });
 })();
 </script>
