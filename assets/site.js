@@ -125,18 +125,30 @@
       v.preload = 'auto'; v.poster = '/assets/bg/cave.jpg'; v.src = VIDEO; v.setAttribute('aria-hidden', 'true');
       v.addEventListener('loadeddata', function () {
         cv.parentNode.insertBefore(v, cv); cv.style.display = 'none'; CC.caveOff = true; document.body.classList.add('has-video');
-        var shown = 0, want = 0, busy = false;
-        var target = function () {
-          var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          return Math.min(1, Math.max(0, window.scrollY / max)) * Math.max(0, v.duration - .05);
-        };
-        var tick = function () {
-          want = target(); shown += (want - shown) * .12;
-          if (!busy && Math.abs(v.currentTime - shown) > .02) { busy = true; v.currentTime = shown; }
+        /* Like fallerfly.com: the camera always drifts on its own (idle), and
+           scrolling pushes it further through the cave, forward when you scroll
+           down and back when you scroll up. The clip plays back and forth so
+           it never jumps at the end. A slow breathing zoom adds life on top. */
+        var D = Math.max(.5, v.duration - .05), IDLE = .22, PX_PER_SEC = 260;
+        var reduce = still, shown = 0, busy = false, idle = 0, last = 0, lastY = window.scrollY, push = 0;
+        var pingpong = function (t) { var m = t % (2 * D); if (m < 0) { m += 2 * D; } return m <= D ? m : 2 * D - m; };
+        v.addEventListener('seeked', function () { busy = false; });
+        var tick = function (now) {
+          var dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
+          if (!document.hidden) {
+            if (!reduce) { idle += dt * IDLE; }
+            var y = window.scrollY; push += (y - lastY) / PX_PER_SEC; lastY = y;
+            var want = idle + push;
+            shown += (want - shown) * Math.min(1, dt * 6);
+            var tt = pingpong(shown);
+            if (!busy && Math.abs(v.currentTime - tt) > .015) { busy = true; v.currentTime = tt; }
+            var z = reduce ? 1.04 : 1.06 + Math.sin(now / 4200) * .025;
+            var vel = Math.max(-1, Math.min(1, (want - shown) * 2));
+            v.style.transform = 'scale(' + (z + Math.abs(vel) * .04).toFixed(4) + ') translate3d(' + (Math.sin(now / 6100) * .8).toFixed(3) + '%,' + (Math.cos(now / 5300) * .6 - vel * 1.2).toFixed(3) + '%,0)';
+          }
           requestAnimationFrame(tick);
         };
-        v.addEventListener('seeked', function () { busy = false; });
-        v.pause(); shown = target(); v.currentTime = shown; requestAnimationFrame(tick);
+        v.pause(); v.currentTime = 0; requestAnimationFrame(tick);
       }, { once: true });
       v.load();
     }).catch(function () {});
