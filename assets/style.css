@@ -32,7 +32,8 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 
 /* animated background canvas + glow blobs */
 #bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-.blob { position: fixed; z-index: 0; border-radius: 50%; filter: blur(90px); opacity: .45; pointer-events: none; animation: blob 22s ease-in-out infinite alternate; }
+#bgShade { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(60, 20, 110, .18) 0%, rgba(12, 7, 23, .62) 60%, rgba(8, 4, 16, .85) 100%), linear-gradient(rgba(76, 29, 149, .25), rgba(76, 29, 149, .25)); }
+.blob { display: none; position: fixed; z-index: 0; border-radius: 50%; filter: blur(90px); opacity: .45; pointer-events: none; animation: blob 22s ease-in-out infinite alternate; }
 .blob.a { width: 520px; height: 520px; background: #7c3aed; top: -140px; right: -120px; }
 .blob.b { width: 460px; height: 460px; background: #c026d3; bottom: -160px; left: -140px; animation-delay: -8s; opacity: .3; }
 .blob.c { width: 360px; height: 360px; background: #4f46e5; top: 40%; left: 45%; animation-delay: -14s; opacity: .22; }

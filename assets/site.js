@@ -109,69 +109,111 @@
   }
   CC.reveal();
 
-  /* ---------- animated background ----------
-     Purple pixel "embers" drifting up, like particles in Minecraft, with a
-     few slow blocky clouds. Drawn on one canvas, paused when the tab is hidden. */
+  /* ---------- animated background: amethyst cave ----------
+     A blocky amethyst tunnel drawn in fake 3D on one canvas. It drifts
+     forward slowly on its own, and scrolling the page flies you deeper,
+     toward a glowing geode at the end. Paused when the tab is hidden. */
   var cv = document.getElementById('bg');
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (cv && cv.getContext) {
-    var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var parts = [], clouds = [];
-    var COLORS = ['#a855f7', '#c084fc', '#d8b4fe', '#7c3aed', '#f0abfc', '#8b5cf6'];
+    var shade = document.createElement('div'); shade.id = 'bgShade'; cv.parentNode.insertBefore(shade, cv.nextSibling);
+    var ctx = cv.getContext('2d'), W = 0, H = 0, F = 0;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var R = 4, N = 8, DEPTH = 34, TRAVEL = 70;           // tunnel half-size, cells per side, view distance, blocks flown over a full scroll
+    var FOG = [14, 7, 26];
+    var PAL = [[104, 52, 158], [134, 76, 190], [88, 40, 140], [160, 104, 214], [70, 34, 110], [46, 36, 58], [58, 44, 72]];
+    var hash = function (a, b, c) {
+      var x = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c || 0, 2147483647);
+      x = Math.imul(x ^ (x >>> 13), 1274126177); x ^= x >>> 16;
+      return (x >>> 0) / 4294967296;
+    };
+    var parts = [];
     var fit = function () {
-      W = window.innerWidth; H = window.innerHeight;
-      cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      W = window.innerWidth; H = window.innerHeight; F = Math.max(W, H) * 0.62;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var want = Math.round(Math.min(110, W * H / 14000));
-      while (parts.length < want) { parts.push(spawn(true)); }
+      var want = Math.round(Math.min(70, W * H / 20000));
+      while (parts.length < want) { parts.push({ x: Math.random(), y: Math.random(), s: 1 + Math.random() * 2.5, v: .1 + Math.random() * .4, w: Math.random() * 6.3, a: .3 + Math.random() * .6 }); }
       parts.length = want;
-      if (!clouds.length) { for (var i = 0; i < 5; i++) { clouds.push(cloud(true)); } }
     };
-    var spawn = function (anywhere) {
-      return {
-        x: Math.random() * W, y: anywhere ? Math.random() * H : H + 10,
-        s: 2 + Math.floor(Math.random() * 4), v: .15 + Math.random() * .55,
-        w: Math.random() * Math.PI * 2, c: COLORS[Math.floor(Math.random() * COLORS.length)],
-        a: .25 + Math.random() * .6
-      };
+    var rgb = function (c, k, f) {       // colour c lit by k, then fogged by f
+      return 'rgb(' + Math.round((c[0] * k) * (1 - f) + FOG[0] * f) + ',' + Math.round((c[1] * k) * (1 - f) + FOG[1] * f) + ',' + Math.round((c[2] * k) * (1 - f) + FOG[2] * f) + ')';
     };
-    var cloud = function (anywhere) {
-      var cells = [], w = 6 + Math.floor(Math.random() * 6);
-      for (var r = 0; r < 3; r++) {
-        for (var c = 0; c < w; c++) {
-          if ((r === 0 && (c < 2 || c > w - 3)) || Math.random() < .12) { continue; }
-          cells.push([c, r]);
+    var camZ = 0, camX = 0, camY = 0, drift = 0, prog = 0;
+    var P = function (x, y, z) { var d = z - camZ; return [W / 2 + (x - camX) * F / d, H / 2 + (y - camY) * F / d]; };
+    var quad = function (a, b, c, d) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fill(); };
+    // a point on the tunnel wall: side 0 ceiling, 1 right, 2 floor, 3 left; u runs 0..N along the side; inset pushes into the tunnel
+    var wall = function (side, u, inset) {
+      var t = -R + u * (2 * R / N), e = R - inset;
+      if (side === 0) { return [t, -e]; } if (side === 1) { return [e, t]; } if (side === 2) { return [-t, e]; } return [-e, -t];
+    };
+    var draw = function () {
+      ctx.fillStyle = 'rgb(' + FOG.join(',') + ')'; ctx.fillRect(0, 0, W, H);
+      // light at the end of the cave, brighter the further you scroll
+      var gr = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * (.18 + .35 * prog));
+      gr.addColorStop(0, 'rgba(236,200,255,' + (.35 + .55 * prog) + ')'); gr.addColorStop(.35, 'rgba(168,85,247,' + (.25 + .3 * prog) + ')'); gr.addColorStop(1, 'rgba(168,85,247,0)');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+      var k0 = Math.floor(camZ), crystals = [];
+      for (var k = k0 + DEPTH; k >= k0; k--) {
+        var z0 = Math.max(k, camZ + .25), z1 = k + 1;
+        if (z1 <= z0) { continue; }
+        var f = Math.min(1, Math.max(0, (k - camZ) / DEPTH)); f = f * f * (3 - 2 * f);
+        for (var side = 0; side < 4; side++) {
+          var lit = side === 0 ? .7 : side === 2 ? .55 : .85;
+          for (var u = 0; u < N; u++) {
+            var cell = side * N + u, r = hash(k, cell, 1);
+            var inset = r < .55 ? 0 : r < .85 ? .5 : 1;
+            var a = wall(side, u, inset), b = wall(side, u + 1, inset);
+            ctx.fillStyle = rgb(PAL[Math.floor(hash(k, cell, 2) * PAL.length)], lit, f);
+            quad(P(a[0], a[1], z0), P(b[0], b[1], z0), P(b[0], b[1], z1), P(a[0], a[1], z1));
+            if (hash(k, cell, 3) < .07) { crystals.push([side, u, inset, k, f]); }
+          }
+        }
+        // crystals in this slice, drawn over its walls
+        for (var i = 0; i < crystals.length; i++) {
+          var cr = crystals[i]; if (cr[3] !== k) { continue; }
+          var m = wall(cr[0], cr[1] + .5, cr[2]), tip = wall(cr[0], cr[1] + .5 + (hash(k, cr[1], 4) - .5), cr[2] + .7 + hash(k, cr[1], 5) * .8);
+          var zm = k + .5; if (zm - camZ < 1.5) { continue; }
+          var l = wall(cr[0], cr[1] + .1, cr[2]), rr = wall(cr[0], cr[1] + .9, cr[2]);
+          var pl = P(l[0], l[1], zm), pr = P(rr[0], rr[1], zm), pt = P(tip[0], tip[1], zm), pm = P(m[0], m[1], zm);
+          ctx.fillStyle = rgb([222, 170, 255], 1, cr[4] * .8);
+          ctx.beginPath(); ctx.moveTo(pl[0], pl[1]); ctx.lineTo(pt[0], pt[1]); ctx.lineTo(pm[0], pm[1]); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = rgb([170, 110, 235], 1, cr[4] * .8);
+          ctx.beginPath(); ctx.moveTo(pm[0], pm[1]); ctx.lineTo(pt[0], pt[1]); ctx.lineTo(pr[0], pr[1]); ctx.closePath(); ctx.fill();
         }
       }
-      return { x: anywhere ? Math.random() * W : -300, y: Math.random() * H * .8, px: 14 + Math.random() * 12, v: .08 + Math.random() * .15, cells: cells };
+      // floating amethyst dust
+      parts.forEach(function (p) {
+        var x = p.x * W + Math.sin(p.w) * 14, y = p.y * H;
+        ctx.globalAlpha = p.a * (.6 + .4 * Math.sin(p.w * 2));
+        ctx.fillStyle = '#e9d5ff'; ctx.fillRect(Math.round(x), Math.round(y), p.s, p.s);
+      });
+      ctx.globalAlpha = 1;
     };
-    var t0 = 0;
+    var target = function () {
+      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      return Math.min(1, Math.max(0, window.scrollY / max));
+    };
+    var t0 = 0, running = false;
     var frame = function (t) {
       var dt = Math.min(50, t - (t0 || t)); t0 = t;
-      ctx.clearRect(0, 0, W, H);
-      clouds.forEach(function (cl, i) {
-        cl.x += cl.v * dt / 16;
-        if (cl.x > W + 50) { clouds[i] = cloud(false); }
-        ctx.fillStyle = 'rgba(200,170,255,.035)';
-        cl.cells.forEach(function (p) { ctx.fillRect(cl.x + p[0] * cl.px, cl.y + p[1] * cl.px, cl.px, cl.px); });
-      });
-      parts.forEach(function (p, i) {
-        p.y -= p.v * dt / 16; p.w += .02 * dt / 16;
-        var x = p.x + Math.sin(p.w) * 12;
-        if (p.y < -10) { parts[i] = spawn(false); return; }
-        ctx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(p.w * 2));
-        ctx.fillStyle = p.c;
-        ctx.shadowColor = p.c; ctx.shadowBlur = 8;
-        ctx.fillRect(Math.round(x), Math.round(p.y), p.s, p.s);
-      });
-      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      drift += dt * .00035;                               // slow idle flight
+      prog += (target() - prog) * Math.min(1, dt * .004);  // ease toward scroll position
+      camZ = drift + prog * TRAVEL;
+      camX = Math.sin(t * .00023) * .6; camY = Math.sin(t * .00017) * .4;
+      parts.forEach(function (p) { p.y -= p.v * dt / 16 / H; p.w += .02 * dt / 16; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } });
+      draw();
       if (!still && !document.hidden) { requestAnimationFrame(frame); } else { running = false; }
     };
-    var running = false;
     var start = function () { if (!running) { running = true; t0 = 0; requestAnimationFrame(frame); } };
     fit();
-    window.addEventListener('resize', fit);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && !still) { start(); } });
-    start();
+    window.addEventListener('resize', function () { fit(); if (still) { draw(); } });
+    if (still) {
+      prog = target(); camZ = prog * TRAVEL; draw();
+      window.addEventListener('scroll', function () { prog = target(); camZ = prog * TRAVEL; draw(); }, { passive: true });
+    } else {
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { start(); } });
+      start();
+    }
   }
 })();
