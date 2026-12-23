@@ -110,9 +110,9 @@
   <div class="wrap">
     <div class="phead">
       <div>
-        <span class="live"><i></i> Auction house tracker</span>
+        <span class="live"><i style="background:#f5b942"></i> Coming soon</span>
         <h1 class="grad">DonutSMP Prices</h1>
-        <p class="sub">What items are actually selling for on the DonutSMP auction house, worked out from real sales and updated about every 15 minutes.</p>
+        <p class="sub">A live DonutSMP auction house price tracker with graphs is on the way.</p>
       </div>
       <div class="updated" id="updated"></div>
     </div>
@@ -123,7 +123,7 @@
 
 <footer>
   <div class="wrap">
-    <div>© <span id="yr"></span> CloudClutch. Prices come from the official DonutSMP API. Not affiliated with DonutSMP.</div>
+    <div>© <span id="yr"></span> CloudClutch. Not affiliated with DonutSMP.</div>
     <div class="fl"><a href="/">Home</a><a href="/discord/">Discord</a><a data-link="youtube" href="#">YouTube</a></div>
   </div>
 </footer>
@@ -175,6 +175,16 @@
   /* ---------- waiting screen (no key yet / no data yet) ---------- */
   function waiting(status) {
     app.innerHTML = '';
+    if (status === 'soon') {
+      var cs = el('div', 'card waiting');
+      cs.appendChild(el('div', 'ic', '🚧'));
+      cs.appendChild(el('h3', null, 'Coming soon'));
+      cs.appendChild(el('p', null, 'DonutSMP price tracking is being worked on. Check back soon, or join the Discord to hear when it goes live.'));
+      var b = el('a', 'btn discord', 'Join the Discord'); b.href = '/discord/'; b.style.marginTop = '18px'; b.style.display = 'inline-flex';
+      cs.appendChild(b);
+      app.appendChild(cs);
+      return;
+    }
     var w = el('div', 'card waiting');
     w.appendChild(el('div', 'ic', status === 'no_key' ? '🔑' : '⏳'));
     w.appendChild(el('h3', null, status === 'no_key' ? 'Price tracking is almost ready' : 'Collecting the first sales…'));
@@ -401,8 +411,10 @@
     }).catch(function () { if (firstTime) { waiting('no_data'); } });
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { sheet(false); } });
-  refresh(true);
-  setInterval(refresh, 120000);
+  // The tracker is finished but has no data source while DonutSMP's /api is off.
+  // Set COMING_SOON to false to turn it back on.
+  var COMING_SOON = true;
+  if (COMING_SOON) { waiting('soon'); } else { refresh(true); setInterval(refresh, 120000); }
 })();
 </script>
 </body>
