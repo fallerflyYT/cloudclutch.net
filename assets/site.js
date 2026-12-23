@@ -122,9 +122,9 @@
       if (!r.ok || !/video/.test(r.headers.get('content-type') || '')) { return; }
       var v = document.createElement('video');
       v.id = 'bgVideo'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-      v.preload = 'auto'; v.src = VIDEO; v.setAttribute('aria-hidden', 'true');
+      v.preload = 'auto'; v.poster = '/assets/bg/cave.jpg'; v.src = VIDEO; v.setAttribute('aria-hidden', 'true');
       v.addEventListener('loadeddata', function () {
-        cv.parentNode.insertBefore(v, cv); cv.style.display = 'none'; CC.caveOff = true;
+        cv.parentNode.insertBefore(v, cv); cv.style.display = 'none'; CC.caveOff = true; document.body.classList.add('has-video');
         var shown = 0, want = 0, busy = false;
         var target = function () {
           var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);

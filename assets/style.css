@@ -33,6 +33,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 /* animated background canvas + glow blobs */
 #bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 #bgVideo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; }
+.has-video #bgShade { background: radial-gradient(ellipse at center, rgba(40, 14, 80, .05) 0%, rgba(12, 7, 23, .45) 65%, rgba(8, 4, 16, .75) 100%), linear-gradient(rgba(76, 29, 149, .15), rgba(76, 29, 149, .15)); }
 #bgShade { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(60, 20, 110, .18) 0%, rgba(12, 7, 23, .62) 60%, rgba(8, 4, 16, .85) 100%), linear-gradient(rgba(76, 29, 149, .25), rgba(76, 29, 149, .25)); }
 .blob { display: none; position: fixed; z-index: 0; border-radius: 50%; filter: blur(90px); opacity: .45; pointer-events: none; animation: blob 22s ease-in-out infinite alternate; }
 .blob.a { width: 520px; height: 520px; background: #7c3aed; top: -140px; right: -120px; }
