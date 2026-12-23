@@ -1,0 +1,73 @@
+# Keeps the site's live data fresh, written to the `data` branch so main's
+# history stays clean and the site never needs a rebuild:
+#   videos.json            latest uploads + profile picture (home page)
+#   prices/index.json      DonutSMP auction prices, one row per item (/prices)
+#   prices/items/*.json    each item's hourly + daily price history (graphs)
+#   prices/state.json      the collector's memory (last 48h of raw sales)
+name: Update site data
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'   # GitHub runs this roughly every 15 minutes
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/**, .github/workflows/update-data.yml]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check out the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth=1 origin data
+            git worktree add data origin/data
+          else
+            git worktree add --detach data
+            git -C data checkout --orphan data
+            git -C data rm -rfq . || true
+          fi
+
+      - name: Fetch videos from YouTube
+        continue-on-error: true
+        run: python scripts/update_videos.py data/videos.json
+
+      - name: Collect DonutSMP prices
+        continue-on-error: true
+        env:
+          DONUTSMP_API_KEY: ${{ secrets.DONUTSMP_API_KEY }}
+        run: python scripts/update_prices.py data
+
+      - name: Publish
+        working-directory: data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          # replace the single commit each time so the branch never grows
+          git commit --quiet --amend -m 'Update site data' 2>/dev/null || git commit --quiet -m 'Update site data'
+          git push --force origin HEAD:refs/heads/data
+
+      # GitHub pauses scheduled workflows after 60 days without repo activity;
+      # re-enabling on every run resets that clock.
+      - name: Keep schedule alive
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-data.yml/enable"

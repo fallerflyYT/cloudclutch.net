@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DonutSMP Prices | CloudClutch</title>
+<meta name="description" content="Live DonutSMP auction house prices with history graphs: what every item is really selling for, updated every 15 minutes.">
+<meta property="og:title" content="DonutSMP Prices | CloudClutch">
+<meta property="og:url" content="https://cloudclutch.net/prices/">
+<meta name="theme-color" content="#0c0717">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  .phead { padding: 46px 0 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .phead h1 { font-size: clamp(42px, 7vw, 76px); line-height: 1; margin: 10px 0 8px; }
+  .updated { color: var(--muted); font-size: 14px; }
+
+  .statrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 24px 0; }
+  @media (max-width: 760px) { .statrow { grid-template-columns: repeat(2, 1fr); } }
+  .stat { padding: 18px; }
+  .stat b { display: block; font-family: "Lilita One"; font-weight: 400; font-size: 28px; }
+  .stat span { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+  .tools { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .search { flex: 1; min-width: 220px; position: relative; }
+  .search input { width: 100%; padding: 14px 16px 14px 44px; border-radius: 14px; border: 1px solid var(--line); background: rgba(0, 0, 0, .3); color: var(--text); font: inherit; font-size: 16px; outline: none; }
+  .search input:focus { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(168, 85, 247, .18); }
+  .search::before { content: "🔎"; position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 16px; opacity: .7; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .chip.on { background: linear-gradient(135deg, var(--purple), var(--purple2)); color: #fff; border-color: transparent; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 18px; align-items: start; }
+  @media (max-width: 1050px) { .layout { grid-template-columns: 1fr; } }
+
+  .tablecard { overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 14px 14px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; white-space: nowrap; }
+  th.num, td.num { text-align: right; }
+  th .ar { opacity: .4; margin-left: 4px; }
+  th.sorted .ar { opacity: 1; color: var(--lilac); }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(168, 120, 255, .08); font-size: 15px; white-space: nowrap; }
+  tbody tr { cursor: pointer; transition: background .15s; }
+  tbody tr:hover, tbody tr.sel { background: rgba(168, 85, 247, .1); }
+  .iname { display: flex; align-items: center; gap: 12px; font-weight: 700; white-space: normal; }
+  .badge { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-family: "Lilita One"; font-size: 15px; color: #fff; }
+  .price { font-weight: 800; }
+  .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
+  canvas.spark { width: 90px; height: 28px; display: block; margin-left: auto; }
+  .more { display: block; width: 100%; padding: 14px; background: none; border: 0; color: var(--lilac); font: inherit; font-weight: 800; cursor: pointer; }
+  @media (max-width: 640px) { .hide-sm { display: none; } td, th { padding: 10px 8px; } }
+
+  .detail { padding: 24px; position: sticky; top: 86px; }
+  .detail h3 { font-size: 28px; line-height: 1.1; display: flex; align-items: center; gap: 12px; }
+  .detail .big { font-family: "Lilita One"; font-size: 46px; margin: 10px 0 0; line-height: 1; }
+  .detail .ch { font-weight: 800; margin-bottom: 14px; }
+  .ranges { display: flex; gap: 6px; margin: 14px 0; }
+  .ranges .chip { padding: 7px 12px; font-size: 13px; }
+  .chartbox { position: relative; height: 260px; }
+  .dstats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .dstats div { background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .dstats b { display: block; font-size: 18px; }
+  .dstats span { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+
+  .feed { margin-top: 18px; padding: 20px 22px; }
+  .feed h3 { font-size: 22px; margin-bottom: 8px; }
+  .feed li { list-style: none; display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(168, 120, 255, .08); font-size: 14px; }
+  .feed li span:last-child { color: var(--muted); white-space: nowrap; }
+
+  .waiting { padding: 50px 30px; text-align: center; }
+  .waiting .ic { font-size: 50px; }
+  .waiting h3 { font-size: 30px; margin: 8px 0; }
+  .waiting p { color: var(--muted); max-width: 520px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="https://yt3.googleusercontent.com/AeqlkHa6hCdI6adT4vcoKntt9piVsW9zUZLHZc_XWGYWMX2ToAhHLoLscjwQSv8KR7f_5r_qlQ=s240-c-k-c0x00ffffff-no-rj" data-avatar alt=""><span>CloudClutch</span></a>
+    <div class="tabs">
+      <a href="/">Home</a>
+      <a href="/discord/">Discord</a>
+      <a href="/prices/" class="on">DonutSMP Prices</a>
+    </div>
+    <a class="nav-sub" data-link="subscribe" href="#">Subscribe</a>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <div class="phead">
+      <div>
+        <span class="live"><i></i> Auction house tracker</span>
+        <h1 class="grad">DonutSMP Prices</h1>
+        <p class="sub">What items are actually selling for on the DonutSMP auction house, worked out from real sales and updated about every 15 minutes.</p>
+      </div>
+      <div class="updated" id="updated"></div>
+    </div>
+
+    <div id="app"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© <span id="yr"></span> CloudClutch. Prices come from the official DonutSMP API. Not affiliated with DonutSMP.</div>
+    <div class="fl"><a href="/">Home</a><a href="/discord/">Discord</a><a data-link="youtube" href="#">YouTube</a></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CC = window.CC, app = document.getElementById('app');
+  var items = [], recent = [], sortKey = 'sales24', sortDir = -1, filter = 'all', query = '', shown = 50;
+  var selected = null, range = '7d', chart = null, histCache = {};
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
+  function money(n) { return n == null ? '-' : '$' + CC.short(n); }
+  function chg(v) {
+    var s = el('span', v == null ? 'flat' : v > 0.05 ? 'up' : v < -0.05 ? 'down' : 'flat');
+    s.textContent = v == null ? '-' : (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + Math.abs(v).toFixed(1) + '%';
+    return s;
+  }
+  function hue(str) { var h = 0; for (var i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) % 360; } return h; }
+  function badge(name) {
+    var b = el('span', 'badge', (name || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase());
+    var h = hue(name || '');
+    b.style.background = 'linear-gradient(135deg, hsl(' + h + ',70%,55%), hsl(' + ((h + 40) % 360) + ',70%,40%))';
+    return b;
+  }
+  function ago(ms) {
+    var s = (Date.now() - ms) / 1000;
+    if (s < 90) { return 'just now'; } if (s < 3600) { return Math.round(s / 60) + 'm ago'; }
+    if (s < 86400) { return Math.round(s / 3600) + 'h ago'; } return Math.round(s / 86400) + 'd ago';
+  }
+  function sparkline(cv, vals) {
+    var dpr = window.devicePixelRatio || 1, w = 90, h = 28;
+    cv.width = w * dpr; cv.height = h * dpr;
+    var c = cv.getContext('2d'); c.scale(dpr, dpr);
+    vals = (vals || []).filter(function (v) { return v > 0; });
+    if (vals.length < 2) { return; }
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), rg = mx - mn || 1;
+    var up = vals[vals.length - 1] >= vals[0];
+    c.strokeStyle = up ? '#4ade80' : '#f87171'; c.lineWidth = 1.8; c.beginPath();
+    vals.forEach(function (v, i) {
+      var x = i / (vals.length - 1) * (w - 4) + 2, y = h - 3 - (v - mn) / rg * (h - 6);
+      if (i) { c.lineTo(x, y); } else { c.moveTo(x, y); }
+    });
+    c.stroke();
+  }
+
+  /* ---------- waiting screen (no key yet / no data yet) ---------- */
+  function waiting(status) {
+    app.innerHTML = '';
+    var w = el('div', 'card waiting');
+    w.appendChild(el('div', 'ic', status === 'no_key' ? '🔑' : '⏳'));
+    w.appendChild(el('h3', null, status === 'no_key' ? 'Price tracking is almost ready' : 'Collecting the first sales…'));
+    w.appendChild(el('p', null, status === 'no_key'
+      ? 'The tracker is set up and waiting for its DonutSMP API key. Once it is added, the first prices show up here within 15 minutes and the graphs fill in over the following days.'
+      : 'The tracker is reading the auction house right now. Prices show up here within about 15 minutes, and the graphs get better every day as history builds up.'));
+    app.appendChild(w);
+  }
+
+  /* ---------- main view ---------- */
+  function build() {
+    app.innerHTML = '';
+    var tot24 = 0, sales24 = 0, risers = 0;
+    items.forEach(function (it) { sales24 += it.sales24 || 0; tot24 += (it.price || 0) * (it.qty24 || 0); if (it.ch24 > 0) { risers++; } });
+    var sr = el('div', 'statrow');
+    [[items.length.toLocaleString('en-US'), 'items tracked'], [sales24.toLocaleString('en-US'), 'sales (24h)'], [money(tot24), 'traded (24h)'], [risers.toLocaleString('en-US'), 'items rising (24h)']]
+      .forEach(function (s) { var c = el('div', 'card stat reveal'); c.appendChild(el('b', null, s[0])); c.appendChild(el('span', null, s[1])); sr.appendChild(c); });
+    app.appendChild(sr);
+
+    var tools = el('div', 'tools');
+    var sw = el('div', 'search'), inp = el('input');
+    inp.type = 'search'; inp.placeholder = 'Search items, e.g. skeleton spawner, elytra, diamond…'; inp.value = query;
+    inp.addEventListener('input', function () { query = inp.value.trim().toLowerCase(); shown = 50; renderRows(); });
+    sw.appendChild(inp); tools.appendChild(sw);
+    var chips = el('div', 'chips');
+    [['all', 'All'], ['spawner', 'Spawners'], ['rising', 'Rising'], ['falling', 'Falling']].forEach(function (f) {
+      var b = el('button', 'chip' + (filter === f[0] ? ' on' : ''), f[1]);
+      b.addEventListener('click', function () { filter = f[0]; shown = 50; chips.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); renderRows(); });
+      chips.appendChild(b);
+    });
+    tools.appendChild(chips);
+    app.appendChild(tools);
+
+    var lay = el('div', 'layout');
+    var tc = el('div', 'card tablecard');
+    var tbl = el('table'), thead = el('thead'), tr = el('tr');
+    [['name', 'Item', ''], ['price', 'Price (each)', 'num'], ['ch24', '24h', 'num'], ['ch7', '7d', 'num hide-sm'], ['sales24', 'Sales 24h', 'num hide-sm'], ['spark', '14 days', 'num hide-sm']].forEach(function (c) {
+      var th = el('th', c[2], c[1]);
+      if (c[0] !== 'spark') {
+        th.appendChild(el('span', 'ar', '↕'));
+        th.addEventListener('click', function () { if (sortKey === c[0]) { sortDir = -sortDir; } else { sortKey = c[0]; sortDir = c[0] === 'name' ? 1 : -1; } renderRows(); });
+      }
+      th.dataset.k = c[0]; tr.appendChild(th);
+    });
+    thead.appendChild(tr); tbl.appendChild(thead);
+    var tbody = el('tbody'); tbody.id = 'rows'; tbl.appendChild(tbody);
+    tc.appendChild(tbl);
+    var more = el('button', 'more', 'Show more'); more.id = 'more';
+    more.addEventListener('click', function () { shown += 50; renderRows(); });
+    tc.appendChild(more);
+    lay.appendChild(tc);
+
+    var side = el('div');
+    var det = el('div', 'card detail'); det.id = 'detail'; side.appendChild(det);
+    var feed = el('div', 'card feed'); feed.appendChild(el('h3', null, 'Latest sales'));
+    var ul = el('ul');
+    recent.slice(0, 12).forEach(function (r) {
+      var li = el('li');
+      li.appendChild(el('span', null, (r.c > 1 ? r.c + '× ' : '') + r.n + ' for ' + money(r.p)));
+      li.appendChild(el('span', null, ago(r.t)));
+      ul.appendChild(li);
+    });
+    feed.appendChild(ul); side.appendChild(feed);
+    lay.appendChild(side);
+    app.appendChild(lay);
+
+    renderRows();
+    var start = (location.hash.slice(1) && items.filter(function (i) { return i.slug === location.hash.slice(1); })[0]) || items[0];
+    if (start) { select(start); }
+    CC.reveal(app);
+  }
+
+  function visible() {
+    var list = items.filter(function (it) {
+      if (query && (it.name || '').toLowerCase().indexOf(query) < 0) { return false; }
+      if (filter === 'spawner') { return /spawner/i.test(it.name); }
+      if (filter === 'rising') { return it.ch24 > 0; }
+      if (filter === 'falling') { return it.ch24 < 0; }
+      return true;
+    });
+    list.sort(function (a, b) {
+      var x = a[sortKey], y = b[sortKey];
+      if (sortKey === 'name') { return sortDir * String(x).localeCompare(String(y)); }
+      if (x == null) { return 1; } if (y == null) { return -1; }
+      return sortDir * (x - y);
+    });
+    return list;
+  }
+
+  function renderRows() {
+    var tbody = document.getElementById('rows'); if (!tbody) { return; }
+    document.querySelectorAll('th').forEach(function (th) {
+      th.classList.toggle('sorted', th.dataset.k === sortKey);
+      var ar = th.querySelector('.ar'); if (ar) { ar.textContent = th.dataset.k === sortKey ? (sortDir > 0 ? '↑' : '↓') : '↕'; }
+    });
+    var list = visible();
+    tbody.innerHTML = '';
+    if (!list.length) { var tr0 = el('tr'), td0 = el('td', null, 'No items match.'); td0.colSpan = 6; td0.style.color = 'var(--muted)'; tr0.appendChild(td0); tbody.appendChild(tr0); }
+    list.slice(0, shown).forEach(function (it) {
+      var tr = el('tr'); if (selected && selected.key === it.key) { tr.className = 'sel'; }
+      var tdn = el('td'), nm = el('div', 'iname'); nm.appendChild(badge(it.name)); nm.appendChild(el('span', null, it.name)); tdn.appendChild(nm); tr.appendChild(tdn);
+      tr.appendChild(el('td', 'num price', money(it.price)));
+      var t1 = el('td', 'num'); t1.appendChild(chg(it.ch24)); tr.appendChild(t1);
+      var t2 = el('td', 'num hide-sm'); t2.appendChild(chg(it.ch7)); tr.appendChild(t2);
+      tr.appendChild(el('td', 'num hide-sm', (it.sales24 || 0).toLocaleString('en-US')));
+      var t3 = el('td', 'num hide-sm'), cv = el('canvas', 'spark'); t3.appendChild(cv); tr.appendChild(t3);
+      sparkline(cv, it.spark);
+      tr.addEventListener('click', function () {
+        select(it);
+        tbody.querySelectorAll('tr').forEach(function (r) { r.classList.remove('sel'); }); tr.classList.add('sel');
+        if (window.innerWidth < 1050) { document.getElementById('detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+      tbody.appendChild(tr);
+    });
+    document.getElementById('more').style.display = list.length > shown ? 'block' : 'none';
+  }
+
+  /* ---------- detail + chart ---------- */
+  function select(it) {
+    selected = it;
+    history.replaceState(null, '', '#' + it.slug);
+    var det = document.getElementById('detail'); det.innerHTML = '';
+    var h = el('h3'); h.appendChild(badge(it.name)); h.appendChild(el('span', null, it.name)); det.appendChild(h);
+    det.appendChild(el('div', 'big grad', money(it.price)));
+    var ch = el('div', 'ch'); ch.appendChild(chg(it.ch24)); ch.appendChild(el('span', 'flat', ' in 24h · each')); det.appendChild(ch);
+    var rg = el('div', 'ranges');
+    [['24h', '24H'], ['7d', '7D'], ['30d', '30D'], ['all', 'All']].forEach(function (r) {
+      var b = el('button', 'chip' + (range === r[0] ? ' on' : ''), r[1]);
+      b.addEventListener('click', function () { range = r[0]; rg.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); draw(); });
+      rg.appendChild(b);
+    });
+    det.appendChild(rg);
+    var box = el('div', 'chartbox'), cv = el('canvas'); cv.id = 'chart'; box.appendChild(cv); det.appendChild(box);
+    var ds = el('div', 'dstats'); ds.id = 'dstats'; det.appendChild(ds);
+    det.appendChild(el('p', 'note', 'The line is the median price each sold for. The shaded band covers the middle half of sales. Troll sales (way above or below the usual price) are left out.'));
+    loadHist(it).then(draw);
+  }
+
+  function loadHist(it) {
+    if (histCache[it.slug]) { return Promise.resolve(histCache[it.slug]); }
+    return CC.json('prices/items/' + encodeURIComponent(it.slug) + '.json').then(function (d) { histCache[it.slug] = d; return d; }).catch(function () { return null; });
+  }
+
+  function draw() {
+    var it = selected, d = histCache[it.slug];
+    var ds = document.getElementById('dstats'); if (!ds) { return; }
+    var now = Date.now(), rows;
+    if (!d) { rows = []; }
+    else if (range === 'all') { rows = d.daily || []; }
+    else {
+      var span = { '24h': 864e5, '7d': 6048e5, '30d': 2592e6 }[range];
+      rows = (d.hourly || []).filter(function (r) { return r[0] >= now - span; });
+      if (range === '30d' && rows.length > 240) { rows = (d.daily || []).filter(function (r) { return r[0] >= now - span; }); }
+    }
+    var med = rows.map(function (r) { return { x: r[0], y: r[1] }; });
+    var lo = rows.map(function (r) { return { x: r[0], y: r[2] }; });
+    var hi = rows.map(function (r) { return { x: r[0], y: r[3] }; });
+    var sold = rows.reduce(function (a, r) { return a + (r[4] || 0); }, 0);
+    var nsales = rows.reduce(function (a, r) { return a + (r[5] || 0); }, 0);
+    var mins = rows.map(function (r) { return r[1]; });
+    ds.innerHTML = '';
+    [[money(mins.length ? Math.min.apply(null, mins) : null), 'Lowest'], [money(mins.length ? Math.max.apply(null, mins) : null), 'Highest'],
+     [sold.toLocaleString('en-US'), 'Items sold'], [nsales.toLocaleString('en-US'), 'Sales']].forEach(function (s) {
+      var c = el('div'); c.appendChild(el('b', null, s[0])); c.appendChild(el('span', null, s[1])); ds.appendChild(c);
+    });
+
+    if (chart) { chart.destroy(); chart = null; }
+    var cv = document.getElementById('chart');
+    if (!window.Chart || !cv) { return; }
+    if (rows.length < 2) {
+      var c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+      c.fillStyle = '#a99bc9'; c.font = '600 14px Inter, sans-serif'; c.textAlign = 'center';
+      c.fillText('Not enough history yet for this range. Check back soon.', cv.width / 2 / (window.devicePixelRatio || 1), 120);
+      return;
+    }
+    var short = range === '24h' || (range === '7d');
+    chart = new Chart(cv, {
+      type: 'line',
+      data: { datasets: [
+        { label: 'High (75%)', data: hi, borderWidth: 0, pointRadius: 0, fill: '+1', backgroundColor: 'rgba(168,85,247,.16)', tension: .3 },
+        { label: 'Low (25%)', data: lo, borderWidth: 0, pointRadius: 0, fill: false, tension: .3 },
+        { label: 'Median', data: med, borderColor: '#c084fc', borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5, pointHoverBackgroundColor: '#fff', fill: false, tension: .3 }
+      ] },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(20,11,38,.95)', borderColor: 'rgba(168,120,255,.4)', borderWidth: 1, padding: 10,
+            callbacks: {
+              title: function (x) { var t = new Date(x[0].parsed.x); return short ? t.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric' }) : t.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); },
+              label: function (x) { return ' ' + x.dataset.label + ': ' + money(x.parsed.y); }
+            }
+          }
+        },
+        scales: {
+          x: { type: 'linear', grid: { color: 'rgba(168,120,255,.07)' }, ticks: { color: '#a99bc9', maxTicksLimit: 6, callback: function (v) { var t = new Date(v); return range === '24h' ? t.toLocaleTimeString(undefined, { hour: 'numeric' }) : t.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } } },
+          y: { grid: { color: 'rgba(168,120,255,.07)' }, ticks: { color: '#a99bc9', callback: function (v) { return money(v); } } }
+        }
+      }
+    });
+  }
+
+  /* ---------- load ---------- */
+  function refresh(firstTime) {
+    return CC.json('prices/index.json').then(function (d) {
+      var up = document.getElementById('updated');
+      if (d.updated) { up.textContent = 'Updated ' + ago(new Date(d.updated).getTime()); }
+      if (!d.items || !d.items.length) { if (firstTime) { waiting(d.status); } return; }
+      var changed = !items.length || d.updated !== refresh.last;
+      refresh.last = d.updated;
+      items = d.items; recent = d.recent || [];
+      if (changed) { histCache = {}; var keep = selected && selected.slug; build(); if (keep) { var s = items.filter(function (i) { return i.slug === keep; })[0]; if (s) { select(s); } } }
+    }).catch(function () { if (firstTime) { waiting('no_data'); } });
+  }
+  refresh(true);
+  setInterval(refresh, 120000);
+})();
+</script>
+</body>
+</html>

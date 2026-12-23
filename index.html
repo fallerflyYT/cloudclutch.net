@@ -3,18 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CloudClutch</title>
-<meta name="description" content="CloudClutch: DonutSMP streams, giveaways and events. Site coming soon.">
+<title>CloudClutch | Minecraft YouTuber</title>
+<meta name="description" content="CloudClutch makes DonutSMP Minecraft videos and runs DonutSMP Kingdom, an 11,000+ member Discord. Live subscriber count, latest videos and DonutSMP prices.">
+<meta property="og:title" content="CloudClutch">
+<meta property="og:description" content="DonutSMP videos, giveaways and the DonutSMP Kingdom Discord.">
+<meta property="og:url" content="https://cloudclutch.net/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0c0717">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
 <style>
-  body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(900px 500px at 70% 0%,rgba(56,189,248,.25),transparent 60%),#0b1026;color:#e8edff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center}
-  h1{font-size:clamp(44px,9vw,88px);margin:0 0 8px;color:#7dd3fc}
-  p{color:#9aa6d1;font-size:18px;margin:0}
+  .hero { min-height: calc(100vh - 72px); display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding: 40px 0 60px; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; text-align: center; min-height: 0; padding-top: 30px; } .hero .btns { justify-content: center; } .hero .sub { margin: 0 auto; } }
+  .hero h1 { font-size: clamp(60px, 10vw, 120px); line-height: .92; margin: 14px 0 16px; filter: drop-shadow(0 8px 40px rgba(168, 85, 247, .45)); }
+  .hero .sub { font-size: clamp(17px, 2vw, 20px); margin-bottom: 30px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(168, 85, 247, .14); color: var(--lilac); border: 1px solid rgba(168, 85, 247, .35); padding: 6px 14px; border-radius: 99px; font-weight: 700; font-size: 13px; }
+
+  .subcard { padding: 34px 30px; text-align: center; position: relative; overflow: hidden; }
+  .subcard::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; background: conic-gradient(from var(--ang, 0deg), transparent 0 60%, var(--purple), var(--pink), transparent 90%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 6s linear infinite; }
+  @property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  @keyframes spin { to { --ang: 360deg; } }
+  .avatar { width: 128px; height: 128px; border-radius: 50%; border: 4px solid var(--purple); box-shadow: 0 0 0 8px rgba(168, 85, 247, .15), 0 20px 60px rgba(168, 85, 247, .5); margin: 0 auto 16px; display: block; background: var(--bg2); object-fit: cover; }
+  .subcard .name { font-family: "Lilita One"; font-size: 30px; }
+  .subcard .handle { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+  .subcount { font-size: clamp(54px, 7vw, 76px); color: #fff; text-shadow: 0 0 30px rgba(168, 85, 247, .7); margin: 8px 0 4px; min-height: 1em; }
+  .sublabel { color: var(--muted); font-weight: 700; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
+  .gain { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 800; color: var(--up); min-height: 1.2em; }
+  .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0; }
+  .minis div { background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .minis b { display: block; font-family: "Lilita One"; font-size: 24px; font-weight: 400; }
+  .minis span { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .subcard .btn { width: 100%; justify-content: center; }
+
+  .vids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
+  @media (max-width: 900px) { .vids { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .vids { grid-template-columns: 1fr; } }
+  .vid { overflow: hidden; transition: transform .2s, border-color .2s; display: block; }
+  .vid:hover { transform: translateY(-4px); border-color: var(--purple); }
+  .vid .th { aspect-ratio: 16/9; background: var(--bg2) center/cover; position: relative; }
+  .vid .th::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(12, 7, 23, .8)); }
+  .vid .meta { padding: 14px 16px 16px; }
+  .vid h3 { font-family: Inter; font-weight: 700; font-size: 15px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .vid small { color: var(--muted); font-size: 13px; }
+  .vids .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
+  @media (max-width: 860px) { .tiles { grid-template-columns: 1fr; } }
+  .tile { padding: 28px; display: block; transition: transform .2s, border-color .2s; }
+  .tile:hover { transform: translateY(-4px); border-color: var(--purple); }
+  .tile .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; background: rgba(168, 85, 247, .15); margin-bottom: 14px; }
+  .tile h3 { font-size: 24px; }
+  .tile p { color: var(--muted); }
+  .tile .go { color: var(--lilac); font-weight: 800; font-size: 14px; margin-top: 10px; display: inline-block; }
 </style>
 </head>
 <body>
-  <main>
-    <h1>CloudClutch</h1>
-    <p>New site coming soon.</p>
-  </main>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="https://yt3.googleusercontent.com/AeqlkHa6hCdI6adT4vcoKntt9piVsW9zUZLHZc_XWGYWMX2ToAhHLoLscjwQSv8KR7f_5r_qlQ=s240-c-k-c0x00ffffff-no-rj" data-avatar alt="" onerror="this.style.display='none'"><span>CloudClutch</span></a>
+    <div class="tabs">
+      <a href="/" class="on">Home</a>
+      <a href="/discord/">Discord</a>
+      <a href="/prices/">DonutSMP Prices</a>
+    </div>
+    <a class="nav-sub" data-link="subscribe" href="#">Subscribe</a>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <span class="pill">⛏️ Minecraft YouTuber · DonutSMP</span>
+      <h1 class="grad">CloudClutch</h1>
+      <p class="sub">DonutSMP videos, billions in giveaways, and the craziest community events on the server. Subscribe and come hang out in the Kingdom.</p>
+      <div class="btns">
+        <a class="btn yt" data-link="subscribe" href="#"><svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg>Subscribe on YouTube</a>
+        <a class="btn discord" href="/discord/"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Join the Discord</a>
+        <a class="btn twitch" data-link="twitch" href="#"><svg viewBox="0 0 24 24"><path d="M4.3 2 3 5.4v13.7h4.6V22h2.6l2.8-2.9h3.7l5.3-5.3V2zm16 11-3 3h-4.6l-2.7 2.7V16H6.2V3.8h14.1zM17.6 6.8h-1.8v5.4h1.8zm-4.9 0h-1.8v5.4h1.8z"/></svg>Twitch</a>
+      </div>
+    </div>
+
+    <div class="card subcard reveal">
+      <img class="avatar" id="avatar" src="https://yt3.googleusercontent.com/AeqlkHa6hCdI6adT4vcoKntt9piVsW9zUZLHZc_XWGYWMX2ToAhHLoLscjwQSv8KR7f_5r_qlQ=s240-c-k-c0x00ffffff-no-rj" data-avatar alt="CloudClutch">
+      <div class="name">CloudClutch</div>
+      <div class="handle">@CloudClutch1</div>
+      <div class="live"><i></i> Live subscriber count</div>
+      <div class="subcount"><span class="odo" id="subs"></span></div>
+      <div class="sublabel">subscribers</div>
+      <div class="gain" id="gain"></div>
+      <div class="minis">
+        <div><b id="views">-</b><span>total views</span></div>
+        <div><b id="videos">-</b><span>videos</span></div>
+      </div>
+      <a class="btn yt" data-link="subscribe" href="#">Subscribe</a>
+    </div>
+  </div>
+
+  <section style="padding-top:10px">
+    <div class="wrap">
+      <span class="kicker">Fresh uploads</span>
+      <h2>Latest videos</h2>
+      <p class="sub">Straight from the channel. New ones show up here automatically.</p>
+      <div class="vids" id="vids"><div class="empty">Loading videos…</div></div>
+    </div>
+  </section>
+
+  <section style="padding-top:10px">
+    <div class="wrap">
+      <span class="kicker">More CloudClutch</span>
+      <h2>Explore</h2>
+      <div class="tiles">
+        <a class="card tile reveal" href="/discord/"><div class="ic">👑</div><h3>DonutSMP Kingdom</h3><p>The Discord: constant money giveaways, 10B events, spawner trading and stream announcements.</p><span class="go">Join the Kingdom →</span></a>
+        <a class="card tile reveal" href="/prices/"><div class="ic">📈</div><h3>DonutSMP Prices</h3><p>Live auction house prices with graphs, so you know what everything is really selling for.</p><span class="go">Check prices →</span></a>
+        <a class="card tile reveal" data-link="twitch" href="#"><div class="ic">🔴</div><h3>Live on Twitch</h3><p>Long DonutSMP streams with base ratings, tournaments and giveaways for viewers.</p><span class="go">Follow on Twitch →</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© <span id="yr"></span> CloudClutch. Not affiliated with Mojang, Microsoft or DonutSMP.</div>
+    <div class="fl">
+      <a data-link="youtube" href="#">YouTube</a>
+      <a data-link="twitch" href="#">Twitch</a>
+      <a href="/discord/">Discord</a>
+      <a href="/prices/">Prices</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/site.js"></script>
+<script>
+(function () {
+  var CC = window.CC;
+  var setSubs = CC.odometer(document.getElementById('subs'));
+  var first = null, last = null;
+
+  function load() {
+    CC.ytStats().then(function (s) {
+      setSubs(s.subs);
+      if (first == null) { first = s.subs; }
+      var g = s.subs - first;
+      document.getElementById('gain').textContent = g > 0 ? '▲ +' + g.toLocaleString('en-US') + ' since you opened this page' : '';
+      if (s.views) { document.getElementById('views').textContent = CC.short(s.views); }
+      if (s.videos) { document.getElementById('videos').textContent = s.videos.toLocaleString('en-US'); }
+      last = s;
+    }).catch(function () {
+      if (!last) { CC.json('videos.json').then(function (d) { if (d.channel && d.channel.subscribers) { setSubs(d.channel.subscribers); } }).catch(function () {}); }
+    });
+  }
+  load();
+  setInterval(load, 5000);
+
+  /* latest videos from data/videos.json (written by the GitHub Action) */
+  function ago(iso) {
+    var s = (Date.now() - new Date(iso)) / 1000, u = [[31536000, 'year'], [2592000, 'month'], [604800, 'week'], [86400, 'day'], [3600, 'hour'], [60, 'minute']];
+    for (var i = 0; i < u.length; i++) { var n = Math.floor(s / u[i][0]); if (n >= 1) { return n + ' ' + u[i][1] + (n > 1 ? 's' : '') + ' ago'; } }
+    return 'just now';
+  }
+  var box = document.getElementById('vids');
+  CC.json('videos.json').then(function (d) {
+    var vids = (d.videos || []).slice(0, 6);
+    if (!vids.length) { throw new Error('none'); }
+    box.innerHTML = '';
+    vids.forEach(function (v) {
+      var a = document.createElement('a');
+      a.className = 'card vid reveal'; a.target = '_blank'; a.rel = 'noopener';
+      a.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
+      var th = document.createElement('div'); th.className = 'th';
+      th.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg")';
+      var m = document.createElement('div'); m.className = 'meta';
+      var h = document.createElement('h3'); h.textContent = v.title;
+      var sm = document.createElement('small'); sm.textContent = (v.views != null ? CC.short(v.views) + ' views · ' : '') + ago(v.published);
+      m.appendChild(h); m.appendChild(sm); a.appendChild(th); a.appendChild(m); box.appendChild(a);
+    });
+    CC.reveal(box);
+  }).catch(function () {
+    box.innerHTML = '';
+    var e = document.createElement('div'); e.className = 'empty';
+    var l = document.createElement('a'); l.href = CC.youtube; l.target = '_blank'; l.rel = 'noopener';
+    l.textContent = 'Watch the latest videos on YouTube →'; l.style.color = 'var(--lilac)'; l.style.fontWeight = '800';
+    e.appendChild(l); box.appendChild(e);
+  });
+})();
+</script>
 </body>
 </html>

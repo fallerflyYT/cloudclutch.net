@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DonutSMP Kingdom Discord | CloudClutch</title>
+<meta name="description" content="Join DonutSMP Kingdom, CloudClutch's Discord: constant money giveaways, 10B events, spawner trading and stream announcements.">
+<meta property="og:title" content="DonutSMP Kingdom | CloudClutch's Discord">
+<meta property="og:url" content="https://cloudclutch.net/discord/">
+<meta name="theme-color" content="#0c0717">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  .dhero { display: grid; grid-template-columns: 1fr 420px; gap: 40px; align-items: center; padding: 50px 0 30px; }
+  @media (max-width: 900px) { .dhero { grid-template-columns: 1fr; text-align: center; } .dhero .btns { justify-content: center; } .dhero .sub { margin: 0 auto; } }
+  .dhero h1 { font-size: clamp(48px, 8vw, 92px); line-height: .95; margin: 12px 0 14px; }
+  .dhero .sub { margin-bottom: 28px; }
+
+  .server { padding: 30px; text-align: center; }
+  .server .icon { width: 110px; height: 110px; border-radius: 30px; margin: 0 auto 14px; display: block; background: #5865f2; box-shadow: 0 16px 50px rgba(88, 101, 242, .45); object-fit: cover; }
+  .server h3 { font-size: 30px; }
+  .counts { display: flex; justify-content: center; gap: 26px; margin: 18px 0 24px; }
+  .counts div { text-align: center; }
+  .counts b { display: block; font-size: 40px; }
+  .counts span { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .counts .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .server .btn { width: 100%; justify-content: center; font-size: 18px; }
+  .server small { display: block; color: var(--muted); margin-top: 12px; font-size: 13px; }
+
+  .feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
+  @media (max-width: 860px) { .feats { grid-template-columns: 1fr; } }
+  .feat { padding: 26px; }
+  .feat .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; background: rgba(168, 85, 247, .15); margin-bottom: 14px; }
+  .feat h3 { font-size: 23px; }
+  .feat p { color: var(--muted); }
+
+  .steps { counter-reset: s; display: grid; gap: 14px; margin-top: 30px; max-width: 720px; }
+  .steps li { list-style: none; counter-increment: s; display: flex; gap: 16px; align-items: center; padding: 18px 20px; font-weight: 600; }
+  .steps li::before { content: counter(s); flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-family: "Lilita One"; font-size: 20px; background: linear-gradient(135deg, var(--purple), var(--purple2)); }
+  .steps code { background: rgba(255, 255, 255, .08); padding: 2px 8px; border-radius: 6px; color: var(--lilac); }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="https://yt3.googleusercontent.com/AeqlkHa6hCdI6adT4vcoKntt9piVsW9zUZLHZc_XWGYWMX2ToAhHLoLscjwQSv8KR7f_5r_qlQ=s240-c-k-c0x00ffffff-no-rj" data-avatar alt=""><span>CloudClutch</span></a>
+    <div class="tabs">
+      <a href="/">Home</a>
+      <a href="/discord/" class="on">Discord</a>
+      <a href="/prices/">DonutSMP Prices</a>
+    </div>
+    <a class="nav-sub" data-link="subscribe" href="#">Subscribe</a>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap dhero">
+    <div>
+      <span class="live"><i></i> Live from Discord</span>
+      <h1 class="grad">DonutSMP Kingdom</h1>
+      <p class="sub">CloudClutch's Discord and the home of the community. Win in-game money in constant giveaways, enter 10B events, trade spawners and never miss a stream.</p>
+      <div class="btns">
+        <a class="btn discord" data-link="discord" href="#"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Join the Discord</a>
+        <a class="btn ghost" data-link="youtube" href="#">CloudClutch on YouTube</a>
+      </div>
+    </div>
+
+    <div class="card server reveal">
+      <img class="icon" id="icon" alt="" src="/assets/favicon.svg">
+      <h3 id="sname">DonutSMP Kingdom</h3>
+      <div class="counts">
+        <div><b class="odo" id="members"></b><span><i class="dot" style="background:#a3a6b4"></i>Members</span></div>
+        <div><b class="odo" id="online"></b><span><i class="dot" style="background:#23a55a"></i>Online</span></div>
+      </div>
+      <a class="btn discord" data-link="discord" href="#">Join DonutSMP Kingdom</a>
+      <small>discord.gg/donutsmpkingdom</small>
+    </div>
+  </div>
+
+  <section style="padding-top:30px">
+    <div class="wrap">
+      <span class="kicker">Inside the Kingdom</span>
+      <h2>What you get</h2>
+      <div class="feats">
+        <div class="card feat reveal"><div class="ic">💸</div><h3>Money giveaways</h3><p>Giveaways run all the time. If you win, a private claim ticket opens for you and staff pay you in game.</p></div>
+        <div class="card feat reveal"><div class="ic">🏆</div><h3>10B events</h3><p>Build comps, PvP tournaments, redstone challenges and clip competitions with 10 billion prize pools.</p></div>
+        <div class="card feat reveal"><div class="ic">🦴</div><h3>Spawner trading</h3><p>Buy and sell skeleton spawners safely through tickets handled by staff.</p></div>
+        <div class="card feat reveal"><div class="ic">🔴</div><h3>Stream alerts</h3><p>Be the first to know when CloudClutch goes live, with viewer games and on-stream giveaways.</p></div>
+        <div class="card feat reveal"><div class="ic">🛟</div><h3>Support tickets</h3><p>Questions, prize claims or problems? Open a ticket and the team sorts it out.</p></div>
+        <div class="card feat reveal"><div class="ic">👥</div><h3>The community</h3><p>Thousands of DonutSMP players to team up with, trade with and talk to.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:10px">
+    <div class="wrap">
+      <span class="kicker">New here?</span>
+      <h2>How to join a giveaway</h2>
+      <ol class="steps">
+        <li class="card reveal">Join DonutSMP Kingdom with the button above.</li>
+        <li class="card reveal">Head to the giveaways channel and press <code>Enter</code> on any giveaway.</li>
+        <li class="card reveal">If you win, a claim ticket opens automatically. Post your in-game name there.</li>
+        <li class="card reveal">Staff pay you on DonutSMP. That's it.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© <span id="yr"></span> CloudClutch. Not affiliated with Mojang, Microsoft or DonutSMP.</div>
+    <div class="fl"><a href="/">Home</a><a href="/prices/">Prices</a><a data-link="youtube" href="#">YouTube</a></div>
+  </div>
+</footer>
+
+<script src="/assets/site.js"></script>
+<script>
+(function () {
+  var CC = window.CC;
+  var setM = CC.odometer(document.getElementById('members'));
+  var setO = CC.odometer(document.getElementById('online'));
+  setM(11000); setO(0);
+  function load() {
+    fetch('https://discord.com/api/v9/invites/' + CC.discordCode + '?with_counts=true', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.approximate_member_count) { setM(j.approximate_member_count); }
+        if (j.approximate_presence_count != null) { setO(j.approximate_presence_count); }
+        var g = j.guild || {};
+        if (g.name) { document.getElementById('sname').textContent = g.name; }
+        if (g.id && g.icon && /^\d+$/.test(g.id) && /^(a_)?[0-9a-f]+$/.test(g.icon)) {
+          document.getElementById('icon').src = 'https://cdn.discordapp.com/icons/' + g.id + '/' + g.icon + '.png?size=256';
+        }
+      })
+      .catch(function () {});
+  }
+  load();
+  setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>
